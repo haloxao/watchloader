@@ -7,15 +7,15 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
-      # Liquid Glass APIs need the iOS 26 SDK (Xcode 26).
-      - name: Select Xcode 26
+      # Liquid Glass APIs need the iOS 26+ SDK (Xcode 26+).
+      - name: Select Xcode 26+
         run: |
           ls -d /Applications/Xcode*.app
-          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          XC=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
           if [ -z "$XC" ]; then echo "::error::No Xcode 26 on this runner"; exit 1; fi
           sudo xcode-select -s "$XC"
           xcodebuild -version
