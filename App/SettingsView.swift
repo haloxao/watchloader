@@ -177,6 +177,7 @@ private struct SignInSheet: View {
             }
             .onAppear { field = .email }
         }
+        .twoFactorAlert()
         .interactiveDismissDisabled(model.busy)
     }
 

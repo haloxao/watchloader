@@ -22,10 +22,36 @@ struct WatchLoaderApp: App {
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
-    @State private var code = ""
 
     var body: some View {
-        tabs
+        tabs.twoFactorAlert()
+    }
+
+    private var tabs: some View {
+        TabView {
+            Tab("Apps", systemImage: "applewatch") {
+                AppsView()
+            }
+            Tab("Devices", systemImage: "antenna.radiowaves.left.and.right") {
+                DevicesView()
+            }
+            .badge(model.setupIssues)
+            Tab("Settings", systemImage: "gearshape") {
+                SettingsView()
+            }
+        }
+        .tabBarMinimizeBehavior(.onScrollDown)
+    }
+}
+
+/// The 2FA prompt must be attached to whatever is frontmost: while the Apple ID sheet is up,
+/// an alert on the root view can't be presented, and sign-in would wait for a code forever.
+struct TwoFactorAlert: ViewModifier {
+    @Environment(AppModel.self) private var model
+    @State private var code = ""
+
+    func body(content: Content) -> some View {
+        content
             .alert(
                 "Two-factor code",
                 isPresented: Binding(get: { model.twoFactor != nil }, set: { _ in }),
@@ -54,20 +80,8 @@ struct RootView: View {
                      : "Enter the code shown on your other Apple devices.")
             }
     }
+}
 
-    private var tabs: some View {
-        TabView {
-            Tab("Apps", systemImage: "applewatch") {
-                AppsView()
-            }
-            Tab("Devices", systemImage: "antenna.radiowaves.left.and.right") {
-                DevicesView()
-            }
-            .badge(model.setupIssues)
-            Tab("Settings", systemImage: "gearshape") {
-                SettingsView()
-            }
-        }
-        .tabBarMinimizeBehavior(.onScrollDown)
-    }
+extension View {
+    func twoFactorAlert() -> some View { modifier(TwoFactorAlert()) }
 }
