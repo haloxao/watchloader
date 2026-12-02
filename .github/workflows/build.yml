@@ -7,7 +7,12 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # Race several runner pools; whichever gets a machine first wins.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-26, macos-15, macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
 
@@ -77,7 +82,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: WatchLoader-ipa
+          name: WatchLoader-ipa-${{ matrix.runner }}
           path: |
             WatchLoader.ipa
             build.log
